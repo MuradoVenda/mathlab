@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Math Lab">
+<title>Math Lab</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef2fb;--surface:#fff;--ink:#17213d;--muted:#56627f;--line:#d5ddef;--soft:#e5ebf8;--a:#3352d9;--b:#a86200;--r:#087a6b;--fa:#5573ee;--fb:#f5ad2e;--fr:#25b39d;--bad:#bd2f4b;--badbg:#fde8ec;--goodbg:#dcf5ee;--grid:#dfe7f8;--nav:#17213d;--navink:#eef2ff;--onink:#fff;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e1528;--surface:#172039;--ink:#e9eeff;--muted:#a3aeca;--line:#2d3a5d;--soft:#222d4c;--a:#93a8ff;--b:#ffc35c;--r:#5fd9c4;--bad:#ff93a7;--badbg:#44202d;--goodbg:#143c38;--grid:#22305a;--nav:#0a1020;--onink:#0e1528;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0e1528;--surface:#172039;--ink:#e9eeff;--muted:#a3aeca;--line:#2d3a5d;--soft:#222d4c;--a:#93a8ff;--b:#ffc35c;--r:#5fd9c4;--bad:#ff93a7;--badbg:#44202d;--goodbg:#143c38;--grid:#22305a;--nav:#0a1020;--onink:#0e1528;color-scheme:dark}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Lexend,system-ui,-apple-system,"Segoe UI",sans-serif;display:grid;grid-template-columns:264px minmax(0,1fr);min-height:100vh}
+[hidden]{display:none!important}
+h1,h2,h3{line-height:1.2;margin:0}
+h1{font-size:clamp(28px,4vw,42px);font-weight:700;letter-spacing:-.02em}
+h2{font-size:21px;font-weight:600}
+h3{font-size:16px;font-weight:600}
+p{margin:8px 0;max-width:68ch}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:1.5px solid var(--line);background:var(--surface);border-radius:10px;padding:8px 16px;min-height:44px}
+button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+@media (hover:hover){button:hover{border-color:var(--a)}}
+button:disabled{opacity:.45;cursor:default;border-color:var(--line)}
+button.primary{background:var(--ink);border-color:var(--ink);color:var(--onink);font-weight:600}
+:focus-visible{outline:3px solid var(--fb);outline-offset:2px}
+.skip{position:absolute;left:-999px}.skip:focus{left:12px;top:12px;z-index:30;background:var(--surface);padding:8px 12px}
+
+#side{background:var(--nav);color:var(--navink);padding:22px 14px;position:sticky;top:0;height:100vh;overflow:auto;display:flex;flex-direction:column;gap:14px}
+.brand{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:700;color:inherit;text-decoration:none;padding:0 8px}
+.brand svg{width:34px;height:34px}
+#nav{display:flex;flex-direction:column;gap:2px}
+#nav a{display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:10px;color:inherit;text-decoration:none;padding:8px;border-radius:10px;font-size:14.5px;line-height:1.35}
+#nav a:hover{background:#ffffff14}
+#nav a[aria-current=page]{background:#ffffff24;font-weight:600}
+.ico{width:34px;height:34px;border-radius:8px;background:#ffffff18;display:grid;place-items:center;font-size:15px;font-weight:600}
+.done{color:#6ee7cf;font-weight:700}
+.sidefoot{margin-top:auto;font-size:14px;padding:0 8px}
+.meter{height:8px;background:#ffffff26;border-radius:9px;overflow:hidden;margin:6px 0 14px}
+.meter i{display:block;height:100%;background:var(--fr);width:0;transition:width .4s}
+.sidefoot button{background:transparent;border-color:#ffffff40;width:100%;margin-top:6px;font-size:14px}
+#topbar,#scrim{display:none}
+
+main{padding:36px clamp(16px,4vw,56px) 70px;max-width:1180px;width:100%}
+.lead{font-size:18px;color:var(--muted);margin-top:8px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,2.5vw,28px)}
+
+.tabs{display:flex;gap:4px;border-bottom:2px solid var(--line);margin:24px 0 20px;overflow-x:auto}
+.tabs button{border:0;background:none;border-radius:0;border-bottom:3px solid transparent;margin-bottom:-2px;color:var(--muted);white-space:nowrap}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--a);font-weight:600}
+
+.stage{background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+#formula{padding:16px 18px;font-size:clamp(22px,3.4vw,34px);font-weight:600;text-align:center;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums;min-height:84px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;column-gap:.35em}
+.a{color:var(--a)}.b{color:var(--b)}.r{color:var(--r)}
+#canvas{background-color:var(--surface);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;position:relative}
+#visual{display:block;width:100%;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+#visual text{fill:var(--ink);font-size:14px}
+#visual .drag{cursor:grab;touch-action:none}
+#visual .click{cursor:pointer}
+#caption{padding:12px 18px;border-top:1px solid var(--line);color:var(--muted);text-align:center;font-size:15px;margin:0;max-width:none}
+#controls{margin-top:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px 28px}
+.ctl label{display:flex;justify-content:space-between;font-weight:600;font-size:15px}
+.ctl output{font-variant-numeric:tabular-nums}
+.ctlrow{display:grid;grid-template-columns:44px 1fr 44px;gap:8px;align-items:center}
+.ctlrow button{padding:0;font-size:22px;line-height:1}
+input[type=range]{width:100%;height:36px;accent-color:var(--a)}
+.ctl.cb input{accent-color:var(--fb)}.ctl.cb label{color:var(--b)}.ctl.ca label{color:var(--a)}
+.wide{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.seg{display:inline-flex;flex-wrap:wrap;background:var(--soft);border-radius:12px;padding:4px;gap:4px}
+.seg button{border:0;background:transparent;min-height:38px;padding:4px 14px}
+.seg button[aria-pressed=true]{background:var(--surface);font-weight:600;box-shadow:0 1px 4px #0002}
+
+.learn{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px;align-items:start}
+.stack{display:grid;gap:16px}
+dl{margin:12px 0 0}dt{font-weight:600;color:var(--a)}dd{margin:0 0 12px}
+details{border-top:1px solid var(--line);padding:12px 0}
+summary{cursor:pointer;font-weight:600;min-height:28px}
+.example{background:var(--soft);border-radius:12px;padding:14px 16px;margin:12px 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+a.chip{display:inline-flex;align-items:center;min-height:44px;padding:6px 16px;border:1.5px solid var(--line);border-radius:99px;color:inherit;text-decoration:none;background:var(--surface)}
+a.chip:hover{border-color:var(--a)}
+
+.work{max-width:720px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.between{justify-content:space-between}
+.stats{display:flex;gap:20px;color:var(--muted);font-size:15px}.stats b{color:var(--ink);font-size:20px}
+#question{font-size:clamp(24px,4vw,36px);font-weight:600;margin:28px 0 18px;line-height:1.35}
+#answer{font-size:24px;width:min(220px,100%);padding:8px 14px;border:2px solid var(--line);border-radius:10px;background:var(--surface);min-height:52px}
+#answer:focus{border-color:var(--a)}
+.msg{border-radius:12px;padding:12px 16px;margin:16px 0 0;font-weight:600}
+.msg.good{background:var(--goodbg);color:var(--r)}.msg.bad{background:var(--badbg);color:var(--bad)}.msg.info{background:var(--soft);font-weight:400}
+.q{border:0;padding:0;margin:0 0 26px}
+.q legend{font-weight:600;font-size:18px;padding:0;margin-bottom:10px}
+.opt{display:block;width:100%;text-align:left;margin:8px 0}
+.opt.good{background:var(--goodbg);border-color:var(--r);opacity:1}.opt.bad{background:var(--badbg);border-color:var(--bad);opacity:1}
+
+.scroll{overflow:auto;padding:4px;margin:14px -4px}
+table{border-collapse:separate;border-spacing:3px;font-variant-numeric:tabular-nums}
+th{min-width:34px;height:38px;font-weight:600;color:var(--muted);font-size:14px;border-radius:6px}
+th.hl{background:var(--ink);color:var(--onink)}
+td input,td span{display:block;width:46px;height:38px;border-radius:6px;border:1.5px solid var(--line);background:var(--surface);text-align:center;font-size:16px;line-height:35px;padding:0}
+td span{background:var(--soft);border-color:transparent}
+td input.good{background:var(--goodbg);border-color:var(--r)}td input.bad{background:var(--badbg);border-color:var(--bad)}
+.vals th,.vals td{min-width:52px;text-align:center;padding:4px 8px;border-bottom:1px solid var(--line)}
+
+.homehead{display:flex;justify-content:space-between;gap:20px;align-items:end;flex-wrap:wrap}
+#map{margin:26px 0 16px;background-color:var(--surface);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;border:1px solid var(--line);border-radius:18px;position:relative}
+#map svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#map path{stroke:var(--line);stroke-width:2.5;fill:none;transition:stroke .2s}
+#map path.on{stroke:var(--a);stroke-width:4}
+.node{position:absolute;transform:translate(-50%,-50%);width:29%;min-height:92px;background:var(--surface);border:2px solid var(--line);border-radius:16px;padding:10px 14px;text-decoration:none;color:inherit;display:flex;gap:12px;align-items:center;line-height:1.3}
+.node:hover,.node:focus-visible,.node.near{border-color:var(--a)}
+.node.complete{border-color:var(--fr)}
+.node .ico{background:var(--soft);flex:none;width:46px;height:46px;font-size:19px}
+.node strong{display:block;font-size:15px;font-weight:600}.node small{color:var(--muted);font-size:12.5px}
+
+@media (max-width:1000px){.learn{grid-template-columns:1fr}.node{flex-direction:column;text-align:center;gap:4px;justify-content:center}}
+@media (max-width:900px),(orientation:portrait) and (max-width:1100px){
+body{display:block}
+#topbar{display:flex;position:sticky;top:0;z-index:10;background:var(--nav);color:var(--navink);padding:8px 12px;justify-content:space-between;align-items:center}
+#topbar button{background:transparent;border-color:#ffffff40}
+#side{position:fixed;z-index:20;left:0;top:0;bottom:0;height:auto;width:min(300px,86vw);transform:translateX(-102%);visibility:hidden;transition:transform .2s,visibility .2s}
+body.menu #side{transform:none;visibility:visible}
+body.menu #scrim{display:block;position:fixed;inset:0;background:#0008;z-index:15}
+main{padding-top:22px}
+.work{margin-left:auto;margin-right:auto}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin-top:26px}
+.game{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:10px;padding:22px;border-radius:18px;border-width:2px}
+.game strong{font-size:20px;font-weight:600}.game small{color:var(--muted);margin-top:auto;font-size:13px}
+.gico{width:58px;height:58px;border-radius:14px;display:grid;place-items:center;font-size:30px;background:#5573ee;color:#fff}
+.game:nth-child(2) .gico{background:#f5ad2e;color:#17213d}.game:nth-child(3) .gico{background:#25b39d;color:#08241f}
+.play{text-align:center;margin:0 auto}.play .row{justify-content:center}.play .row.between{justify-content:space-between}.play p{margin-left:auto;margin-right:auto}.play ul{text-align:left}
+.timebar{height:10px;background:var(--soft);border-radius:9px;overflow:hidden;margin-top:10px}.timebar i{display:block;height:100%;width:100%;background:var(--fb);transition:width .2s linear}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.answers button{font-size:24px;font-weight:600;min-height:70px;position:relative}
+.answers kbd{position:absolute;left:10px;top:6px;font-family:inherit;font-size:12px;color:var(--muted)}
+@media (hover:none){.answers kbd{display:none}}
+.answers .good,.cards .good{background:var(--goodbg);border-color:var(--r)}.answers .bad{background:var(--badbg);border-color:var(--bad)}
+.flash{min-height:30px;font-weight:700;font-size:19px}.miss{color:var(--bad)}.big{font-size:44px;font-weight:700}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0}
+.cards button{aspect-ratio:4/3;font-size:clamp(15px,3.4vw,24px);font-weight:600;padding:2px;background:var(--ink);color:var(--onink);border-color:var(--ink)}
+.cards button.up{background:var(--surface);color:var(--ink);border-color:var(--a)}.cards button.good{background:var(--goodbg);color:var(--ink);border-color:var(--r)}
+.nline{position:relative;margin:30px 0 12px}
+.nline .track{position:absolute;left:14px;right:14px;top:20px;height:6px;background:var(--ink);border-radius:4px}
+.nline input{-webkit-appearance:none;appearance:none;background:transparent;height:46px;margin:0;position:relative;display:block}
+.nline input::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:46px;border-radius:8px;background:var(--fa);border:3px solid #fff;box-shadow:0 1px 5px #0006;cursor:grab}
+.nline input::-moz-range-thumb{width:22px;height:40px;border-radius:8px;background:var(--fa);border:3px solid #fff;cursor:grab}
+#truth{position:absolute;top:-8px;width:6px;height:62px;margin-left:-3px;background:var(--fr);border-radius:3px;z-index:1;pointer-events:none}
+.homeplay{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-top:18px}
+#map.narrow .node{width:45%}
+.side-controls{margin-top:16px}
+.side-controls #controls{margin:0}
+body{min-height:100dvh}
+#side{height:100dvh;padding-top:calc(22px + env(safe-area-inset-top));padding-bottom:calc(14px + env(safe-area-inset-bottom));padding-left:calc(14px + env(safe-area-inset-left))}
+#topbar{padding-top:calc(8px + env(safe-area-inset-top));padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px + env(safe-area-inset-right))}
+main{padding-right:max(clamp(16px,4vw,56px),env(safe-area-inset-right));padding-bottom:calc(70px + env(safe-area-inset-bottom))}
+/* tablet and desktop landscape: model and controls side by side */
+@media (orientation:landscape) and (min-width:960px){
+body{grid-template-columns:236px minmax(0,1fr)}
+main{padding-top:20px;padding-left:24px;padding-right:max(24px,env(safe-area-inset-right));max-width:1320px}
+main h1{font-size:30px}.lead{font-size:16px;margin-top:2px}.tabs{margin:12px 0 14px}
+#nav a{padding:5px 8px}.sidefoot button{min-height:38px;padding:4px}
+.explore{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:16px;align-items:start}
+.side-controls{margin:0;padding:16px}
+.side-controls #controls{grid-template-columns:1fr;gap:10px}
+#formula{min-height:62px;padding:8px 14px;font-size:clamp(20px,2.4vw,30px)}
+#visual{max-height:max(260px,calc(100dvh - 330px))}
+#caption{padding:8px 14px;font-size:14px}
+.cards button{aspect-ratio:16/9}
+.game{min-height:220px}
+}
+h1:focus,h1:focus-visible{outline:none}
+#canvas.plain{background-image:none}
+</style>
+</head>
+<body>
+<a href="#main" class="skip" id="skip-link">Skip to content</a>
+<header id="topbar"><a class="brand" href="#home"><svg viewBox="0 0 34 34" aria-hidden="true"><rect x="1" y="1" width="15" height="15" rx="4" fill="#5573ee"/><rect x="18" y="1" width="15" height="15" rx="4" fill="#f5ad2e"/><rect x="1" y="18" width="15" height="15" rx="4" fill="#25b39d"/><rect x="18" y="18" width="15" height="15" rx="4" fill="#fff" fill-opacity=".25"/></svg>Math Lab</a><button id="menuBtn" aria-controls="side" aria-expanded="false">Topics</button></header>
+<aside id="side"><a class="brand" href="#home"><svg viewBox="0 0 34 34" aria-hidden="true"><rect x="1" y="1" width="15" height="15" rx="4" fill="#5573ee"/><rect x="18" y="1" width="15" height="15" rx="4" fill="#f5ad2e"/><rect x="1" y="18" width="15" height="15" rx="4" fill="#25b39d"/><rect x="18" y="18" width="15" height="15" rx="4" fill="#fff" fill-opacity=".25"/></svg>Math Lab</a><nav id="nav" aria-label="Topics"></nav><div class="sidefoot"><span id="progress"></span><div class="meter"><i id="meter"></i></div><button id="theme"></button><button id="reset">Reset progress</button></div></aside>
+<div id="scrim"></div>
+<main id="main"></main>
+<noscript>Math Lab needs JavaScript.</noscript>
+<script>
+const TOPICS=[
+{id:'integers',icon:'±',name:'Addition & Subtraction',short:'Integers on a number line',
+intro:'Explore positive numbers, negative numbers and zero as movements.',
+explain:['Addition joins quantities. The numbers being added are called addends, and their total is the sum. Subtraction finds a difference.','On a number line, adding a positive number moves right and adding a negative number moves left. Subtracting a number means adding its opposite. Adding zero leaves you where you are.'],
+vocab:[['Integer','A whole number that is positive, negative or zero.'],['Addend','A number being added.'],['Sum','The result of addition.'],['Difference','The result of subtraction.'],['Opposite','The number the same distance from zero, in the other direction.'],['Absolute value','The distance from zero.']],
+example:['2 − 5','Start at 2 and move 5 steps left. You land on −3, so 2 − 5 = −3.'],
+faqs:[['Does swapping the addends change the sum?','No. The same quantities are combined, so a + b = b + a.'],['Does order matter in subtraction?','Yes. 8 − 3 is 5, but 3 − 8 is −5.'],['Why does subtracting a negative move right?','Subtracting reverses the movement of the second number. A negative number moves left, so its reverse moves right.'],['Is −5 greater than −2?','No. −5 lies farther left on the number line.']],
+extra:['Mental math',['48 + 27 = 50 + 25 = 75. Move 2 from one addend to the other.','83 − 29 = 83 − 30 + 1 = 54. Subtract a round number, then compensate.']],
+quiz:[['What happens when you add zero?',['The quantity stays the same','The quantity doubles','The quantity becomes zero'],'Zero adds nothing.'],['Which operation undoes subtraction?',['Addition','Multiplication','Division'],'Adding back the removed amount restores the original.'],['Adding a negative number moves you which way?',['Left','Right','Nowhere'],'Negative movements point left.']],
+links:['muldiv','patterns','equations']},
+{id:'muldiv',icon:'×',name:'Multiplication & Division',short:'Arrays and equal groups',
+intro:'Build rectangles of blocks to see equal groups, sharing and shortcuts.',
+explain:['Multiplication counts equal groups: rows × columns gives the total.','Division separates a total into equal groups. The quotient tells how many belong in each group, and multiplication checks the answer.'],
+vocab:[['Factor','A number being multiplied.'],['Product','The result of multiplication.'],['Dividend','The number being divided.'],['Divisor','The number you divide by.'],['Quotient','The result of division.'],['Remainder','The amount left after whole-number division.']],
+example:['7 × 9','7 × 10 − 7 = 63. Take one extra group of 7 away. This is the distributive property.'],
+faqs:[['Why does rotating an array keep the total?','No blocks are added or removed, so 3 × 4 = 4 × 3.'],['Why is anything times zero equal to zero?','Zero groups contain no objects.'],['Why can’t we divide by zero?','No number multiplied by 0 gives a nonzero total. For 0 ÷ 0, every number would work, so there is no single answer.'],['Why does the area model work?','Each row holds the same number of unit squares, so counting all the rows gives the product.']],
+extra:['Think in easier numbers',['24 × 6 = 20 × 6 + 4 × 6 = 144.','Or halve 24 and double 6: 12 × 12 = 144.']],
+quiz:[['What does 4 × 3 represent?',['Four groups of three','Four plus three','Four minus three'],'The first factor can count the groups, the second their size.'],['How can you check 12 ÷ 3 = 4?',['3 × 4 = 12','3 + 4 = 7','12 + 3 = 15'],'Groups × group size gives back the total.'],['Which equals 6 × 12?',['6 × 10 + 6 × 2','6 × 10 + 2','6 + 10 × 2'],'Multiply both parts of 12 by 6.']],
+links:['integers','fractions','area','equations']},
+{id:'fractions',icon:'½',name:'Fractions',short:'Equal parts of a whole',
+intro:'Cut a whole into equal parts and choose some of them.',
+explain:['The denominator counts the equal parts in one whole. The numerator counts the selected parts.','Equivalent fractions name the same amount. Multiply both parts by the same nonzero number to make one.'],
+vocab:[['Numerator','The number of selected equal parts.'],['Denominator','The number of equal parts in one whole.'],['Equivalent fractions','Fractions with the same value.'],['Mixed number','A whole number together with a fraction.']],
+example:['3/4 = 6/8','Cut each of the 4 parts in half. You now have 8 parts, and 6 of them are selected.'],
+faqs:[['Is a larger denominator a larger fraction?','Not when the numerators match: more parts means smaller pieces, so 1/8 is less than 1/4.'],['Can a fraction equal one?','Yes, when the numerator and denominator match and are not zero.'],['Can the numerator be bigger than the denominator?','Yes. 5/4 is one whole and one quarter.']],
+quiz:[['What does the denominator describe?',['The number of equal parts in one whole','The number of selected parts','The number of wholes'],'It tells you how finely one whole is cut.'],['Which is equivalent to 3/4?',['6/8','4/5','3/8'],'Both parts were multiplied by 2.'],['Which is larger?',['1/3','1/5','They are equal'],'Thirds are bigger pieces than fifths.']],
+links:['muldiv','percent','equations']},
+{id:'percent',icon:'%',name:'Percentages',short:'Parts per hundred',
+intro:'Paint a grid of one hundred squares and think in hundredths.',
+explain:['Percent means per hundred. A percentage describes a quantity compared with a reference whole of 100 equal parts.','To find a percent of a number, turn the percent into a fraction or decimal and multiply.'],
+vocab:[['Percent','Per hundred.'],['Decimal','A number written with place values to the right of a decimal point.'],['Reference whole','The amount that counts as 100%.']],
+example:['25% of 80','25% is one quarter, and one quarter of 80 is 20.'],
+faqs:[['Why is 50% one half?','50 of 100 equal parts is half of them.'],['Can a percentage exceed 100?','Yes, when the quantity is more than the reference whole.'],['Is there a shortcut for 10%?','Divide by 10. Then 30% is three times that.']],
+quiz:[['What does 25% mean?',['25 out of 100','25 out of 10','1 out of 25'],'Percent means per hundred.'],['Which equals 50%?',['1/2','1/5','5/1'],'50/100 simplifies to 1/2.'],['What is 10% of 90?',['9','10','80'],'Divide 90 by 10.']],
+links:['fractions','muldiv']},
+{id:'patterns',icon:'Σ',name:'Number Patterns',short:'Sums of 1 to n',
+intro:'Stack a staircase, then pair it with a copy to find its sum quickly.',
+explain:['Two copies of the staircase 1 through n fit together into a rectangle with n rows of n + 1 blocks.','The rectangle holds two copies, so divide by two: 1 + 2 + … + n = n(n + 1) ÷ 2.'],
+vocab:[['Sequence','An ordered list of numbers.'],['Term','One entry in a sequence.'],['Consecutive numbers','Whole numbers that follow one another.']],
+example:['1 + 2 + 3 + 4','4 × 5 ÷ 2 = 10.'],
+faqs:[['Why divide by two?','Each original number was counted twice.'],['Does it work for odd n?','Yes. The two-copy method works for every positive whole number.']],
+quiz:[['Why divide n(n + 1) by two?',['Two copies were counted','Every number is even','There are two rows'],'The rectangle is made of two staircases.'],['What is 1 + 2 + 3 + 4 + 5?',['15','20','30'],'5 × 6 ÷ 2 = 15.'],['What is the next term: 3, 6, 9, 12, …?',['15','14','24'],'Each term adds 3.']],
+links:['integers','functions','muldiv']},
+{id:'area',icon:'▭',name:'Area & Geometry',short:'Area and perimeter',
+intro:'Drag a rectangle’s corner and compare the space inside with the distance around.',
+explain:['Area measures the surface inside a shape. A rectangle with a rows and b columns holds a × b unit squares.','Perimeter measures the length of the boundary. For a rectangle it is 2 × (height + width).'],
+vocab:[['Area','The measure of a surface.'],['Perimeter','The length around a shape.'],['Square unit','The area of a square with side length 1.']],
+example:['A 3 by 5 rectangle','Area = 3 × 5 = 15 square units. Perimeter = 2 × (3 + 5) = 16 units.'],
+faqs:[['What happens if both sides double?','The area becomes four times as large, while the perimeter only doubles.'],['Is area the same as perimeter?','No. Area covers the inside; perimeter follows the edge.'],['Can equal areas have different perimeters?','Yes. A 2 × 6 and a 3 × 4 rectangle both have area 12.']],
+quiz:[['Which unit measures area?',['Square units','Length units','Degrees'],'Area counts unit squares.'],['What is the perimeter of a 2 by 5 rectangle?',['14 units','10 units','7 units'],'2 × (2 + 5) = 14.'],['Both sides of a rectangle double. The area becomes…',['4 times as large','2 times as large','8 times as large'],'2 × 2 = 4.']],
+links:['muldiv','functions','equations']},
+{id:'equations',icon:'=',name:'Linear Equations',short:'Keep both sides balanced',
+intro:'Take the same amount from both pans until x stands alone.',
+explain:['An equation states that two expressions have equal values. Think of it as a balanced scale.','To isolate x, undo each operation in turn and always do the same thing to both sides.'],
+vocab:[['Variable','A symbol that stands for a number.'],['Equation','A statement that two things are equal.'],['Solution','A value that makes an equation true.'],['Coefficient','The number multiplying a variable.']],
+example:['2x + 3 = 11','Subtract 3 from both sides: 2x = 8. Divide both sides by 2: x = 4.'],
+faqs:[['Why change both sides?','Doing the same thing to both sides preserves equality.'],['Can you add to both sides?','Yes. Equality is preserved.'],['How do I check a solution?','Put the value back into the original equation and see whether both sides match.']],
+quiz:[['To isolate x in x + 4 = 9, what should you do?',['Subtract 4 from both sides','Subtract 4 only from the left','Add 4 to both sides'],'Undo +4 on both sides.'],['What solves 3x = 12?',['x = 4','x = 9','x = 36'],'Divide both sides by 3.'],['What is a solution of an equation?',['A value that makes it true','Any number','The left side'],'Substituting it makes both sides equal.']],
+links:['integers','muldiv','area','functions']},
+{id:'functions',icon:'↗',name:'Linear Functions',short:'Slope and intercept',
+intro:'Drag the two points to change a line’s slope and intercept.',
+explain:['In y = mx + b, m is the slope and b is the y-intercept.','Slope measures how much y changes each time x increases by 1. The intercept is the value of y when x = 0.'],
+vocab:[['Function','A rule that gives one output for each input.'],['Slope','Change in y divided by change in x.'],['Intercept','Where a graph crosses an axis.']],
+example:['y = 2x + 3 at x = 2','y = 2 × 2 + 3 = 7.'],
+faqs:[['What happens as slope increases?','For positive slopes, the line gets steeper.'],['Can slope be zero?','Yes. The line is horizontal.'],['What does a negative slope look like?','The line falls as you read it from left to right.']],
+quiz:[['In y = mx + b, what does b represent?',['The y-intercept','The slope','The x-value'],'It is y when x = 0.'],['What does a line with slope 0 look like?',['Horizontal','Vertical','Rising steeply'],'y never changes.'],['For y = 3x − 1, what is y when x = 2?',['5','4','7'],'3 × 2 − 1 = 5.']],
+links:['equations','patterns','area']}
+];
+/* ---------- interactive models ---------- */
+const num=n=>String(Math.round(n*10000)/10000).replace('-','−');
+const par=n=>n<0?`(${num(n)})`:num(n);
+const A=v=>`<span class="a">${v}</span>`,B=v=>`<span class="b">${v}</span>`,R=v=>`<span class="r">${v}</span>`;
+const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
+const rect=(x,y,w,h,fill,extra='')=>`<rect x="${x}" y="${y}" width="${Math.max(0,w)}" height="${Math.max(0,h)}" rx="${Math.min(5,w/5)}" fill="${fill}" ${extra}/>`;
+const line=(x1,y1,x2,y2,stroke,w=2,extra='')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${stroke}" stroke-width="${w}" ${extra}/>`;
+const text=(x,y,t,extra='')=>`<text x="${x}" y="${y}" text-anchor="middle" ${extra}>${t}</text>`;
+const handle=(x,y,fill,name,label)=>`<g class="drag" data-drag="${name}"><circle cx="${x}" cy="${y}" r="22" fill="transparent"/><circle cx="${x}" cy="${y}" r="11" fill="${fill}" stroke="#fff" stroke-width="3"/><title>${label}</title></g>`;
+const FA='var(--fa)',FB='var(--fb)',FR='var(--fr)',EMPTY='var(--soft)',INK='var(--ink)';
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
+
+const MODELS={
+integers:{
+ init:()=>({a:-3,b:5,op:'+'}),
+ controls:[{k:'a',label:'Start',min:-10,max:10,c:'ca'},{k:'b',label:'Second integer',min:-10,max:10,c:'cb'},{k:'op',seg:[['+','Add'],['-','Subtract']]},{act:'swap',label:'Swap numbers'}],
+ swap:s=>[s.a,s.b]=[s.b,s.a],
+ draw(s,W){
+  const end=s.op==='+'?s.a+s.b:s.a-s.b,H=270,lo=-20,hi=20;
+  const narrow=W<560,l=narrow?Math.min(-5,s.a,end)-1:Math.min(-10,s.a-1,end-1),h=narrow?Math.max(5,s.a,end)+1:Math.max(10,s.a+1,end+1);
+  const X=n=>24+(n-l)*(W-48)/(h-l),y=170,step=(W-48)/(h-l);
+  let o=line(10,y,W-10,y,INK,2);
+  const every=step<13?5:step<24?2:1;
+  for(let n=l;n<=h;n++){o+=line(X(n),y-(n?6:13),X(n),y+(n?6:13),INK,n?1:3);if(n%every===0)o+=text(X(n),y+34,num(n))}
+  const dir=Math.sign(end-s.a),count=Math.abs(end-s.a);
+  for(let j=0;j<count;j++){const x=X(s.a+dir*j),u=X(s.a+dir*(j+1));o+=`<path d="M${x} ${y-8} Q${(x+u)/2} ${y-8-Math.min(46,step*1.5)} ${u} ${y-8}" fill="none" stroke="${FB}" stroke-width="3"/>`}
+  if(count){const u=X(end);o+=`<path d="M${u-dir*9} ${y-18} L${u} ${y-8} L${u-dir*2} ${y-23}" fill="none" stroke="${FB}" stroke-width="3"/>`}
+  o+=text(W/2,50,count?`${count} step${count>1?'s':''} ${dir>0?'right →':'← left'}`:'No movement','style="font-size:20px;font-weight:600"');
+  o+=`<circle cx="${X(end)}" cy="${y}" r="13" fill="${FR}" stroke="#fff" stroke-width="3"/>`+text(X(end),y+62,'End','style="font-weight:600"');
+  o+=handle(X(s.a),y,FA,'start','Drag to move the start')+text(X(s.a),y-70,'Start','style="font-weight:600"')+line(X(s.a),y-63,X(s.a),y-14,FA,2,'stroke-dasharray="4 4"');
+  this.scale={l,h,X0:24,w:W-48};
+  return{H,svg:o,formula:`${A(num(s.a))} ${s.op==='+'?'+':'−'} ${B(par(s.b))} = ${R(num(end))}`,
+   caption:s.op==='-'&&s.b?`Same as ${num(s.a)} + ${par(-s.b)}: subtracting means adding the opposite.`:'Drag the blue point, or use the sliders.'};
+ },
+ drag(s,name,x){const q=this.scale;s.a=clamp(Math.round(q.l+(x-q.X0)/q.w*(q.h-q.l)),-10,10)}
+},
+muldiv:{
+ init:()=>({a:7,b:9,view:'multiply',cut:5}),
+ controls:[{k:'view',seg:[['multiply','Multiply'],['divide','Divide'],['split','Break apart'],['missing','Missing factor']]},{k:'a',label:'Rows',min:1,max:12,c:'ca'},{k:'b',label:'Columns',min:1,max:12,c:'cb'},{k:'cut',label:'Split after column',min:1,max:11,show:s=>s.view==='split'},{act:'swap',label:'Rotate array'}],
+ swap:s=>[s.a,s.b]=[s.b,s.a],
+ draw(s,W){
+  const cut=Math.min(s.cut,s.b),step=Math.min(34,(W-90)/12),x=(W-step*12)/2+12,y=42,H=y+step*12+34;
+  let o='';
+  for(let r=0;r<12;r++)for(let c=0;c<12;c++){
+   const on=r<s.a&&c<s.b;let f=FA;
+   if(s.view==='divide')f=r%2?FR:FA; if(s.view==='split')f=c<cut?FA:FB;
+   o+=on?rect(x+c*step+1,y+r*step+1,step-3,step-3,f):rect(x+c*step+step/2-1.5,y+r*step+step/2-1.5,3,3,'var(--line)');
+  }
+  o+=text(x+s.b*step/2,26,s.view==='missing'?'x = ? columns':`${s.b} column${s.b>1?'s':''}`,'style="font-weight:600"');
+  o+=text(x-18,y+s.a*step/2+5,s.a,'style="font-weight:700;font-size:18px"');
+  if(s.view==='split'&&cut<s.b)o+=line(x+cut*step-.5,y-6,x+cut*step-.5,y+s.a*step+6,INK,3);
+  o+=handle(x+s.b*step,y+s.a*step,'var(--bad)','corner','Drag to resize');
+  this.g={x,y,step};
+  const p=s.a*s.b;let f,cap='Drag the red corner to resize the array.';
+  if(s.view==='multiply')f=`${A(s.a)} × ${B(s.b)} = ${R(p)}`;
+  if(s.view==='divide'){f=`${R(p)} ÷ ${A(s.a)} = ${B(s.b)}`;cap=`${p} blocks shared into ${s.a} equal rows gives ${s.b} in each row.`}
+  if(s.view==='missing'){f=`${A(s.a)} × x = ${R(p)} <span>→</span> x = ${B(s.b)}`;cap='Count the columns to find the missing factor.'}
+  if(s.view==='split'){const rest=s.b-cut;f=rest?`${s.a} × ${s.b} = ${A(`${s.a} × ${cut}`)} + ${B(`${s.a} × ${rest}`)} = ${R(p)}`:`${A(s.a)} × ${B(s.b)} = ${R(p)}`;cap=rest?`${s.a*cut} + ${s.a*rest} = ${p}. Splitting a factor keeps the total.`:'Move the split to the left of the last column.'}
+  return{H,svg:o,formula:f,caption:cap};
+ },
+ drag(s,n,x,y){const g=this.g;s.b=clamp(Math.round((x-g.x)/g.step),1,12);s.a=clamp(Math.round((y-g.y)/g.step),1,12)}
+},
+fractions:{
+ init:()=>({a:3,b:4,k:2,shape:'circle'}),
+ controls:[{k:'shape',seg:[['circle','Circles'],['bar','Bars']]},{k:'a',label:'Numerator',min:0,max:24,c:'ca'},{k:'b',label:'Denominator',min:1,max:12,c:'cb'},{k:'k',label:'Compare: multiply both by',min:1,max:5}],
+ draw(s,W){
+  const wholes=Math.max(1,Math.ceil(s.a/s.b));let o='',y=0;
+  const row=(num_,den,fill,click)=>{
+   o+=text(W/2,y+24,`${num_}/${den}`,'style="font-weight:700;font-size:18px"');y+=36;
+   if(s.shape==='bar'){
+    const w=Math.min(520,W-40),x=(W-w)/2;
+    for(let k=0;k<wholes;k++){for(let j=0;j<den;j++){const i=k*den+j;o+=rect(x+j*w/den,y,w/den,30,i<num_?fill:EMPTY,`stroke="${INK}" stroke-opacity=".45" ${click?`class="click" data-part="${i}"`:''}`)}y+=38}
+   }else{
+    const per=Math.min(wholes,W<500?4:6),size=Math.min(130,(W-24)/per),r=size/2-6;
+    for(let k=0;k<wholes;k++){
+     const inRow=Math.min(per,wholes-Math.floor(k/per)*per),cx=W/2+(k%per-(inRow-1)/2)*size,cy=y+Math.floor(k/per)*size+size/2;
+     for(let j=0;j<den;j++){
+      const i=k*den+j,t=j*2*Math.PI/den-Math.PI/2,u=(j+1)*2*Math.PI/den-Math.PI/2;
+      const attr=`fill="${i<num_?fill:EMPTY}" stroke="${INK}" stroke-opacity=".45" stroke-width="1.5" ${click?`class="click" data-part="${i}"`:''}`;
+      o+=den===1?`<circle cx="${cx}" cy="${cy}" r="${r}" ${attr}/>`:`<path d="M${cx} ${cy}L${cx+r*Math.cos(t)} ${cy+r*Math.sin(t)}A${r} ${r} 0 0 1 ${cx+r*Math.cos(u)} ${cy+r*Math.sin(u)}Z" ${attr}/>`;
+     }
+    }
+    y+=Math.ceil(wholes/per)*size;
+   }
+   y+=8;
+  };
+  row(s.a,s.b,FB,true);
+  if(s.k>1)row(s.a*s.k,s.b*s.k,FR,false);
+  const v=s.a/s.b,g=gcd(s.a,s.b)||1;
+  let cap=[`Decimal: ${Math.abs(v*1e4-Math.round(v*1e4))>1e-6?'≈ ':''}${num(v)}`,`Percent: ${Math.abs(v*1e4-Math.round(v*1e4))>1e-6?'≈ ':''}${num(Math.round(v*10000)/100)}%`];
+  if(s.a>s.b){const w=Math.floor(v),r=s.a%s.b;cap.push(r?`Mixed number: ${w} ${r}/${s.b}`:`Whole number: ${w}`)}
+  if(g>1&&s.a)cap.push(`Simplest form: ${s.b/g===1?s.a/g:`${s.a/g}/${s.b/g}`}`);
+  const fr=(n,d,c)=>`<span class="${c}">${n}/${d}</span>`;
+  return{H:y+6,svg:o,formula:s.k>1?`${fr(s.a,s.b,'b')} = ${fr(s.a*s.k,s.b*s.k,'r')}`:fr(s.a,s.b,'b'),caption:cap.join('. ')+'. Tap a piece in the top model to select up to it.'};
+ },
+ click(s,i){s.a=s.a===i+1?i:i+1}
+},
+percent:{
+ init:()=>({p:25,n:80}),
+ controls:[{k:'p',label:'Percent',min:0,max:200,c:'cb'},{k:'n',label:'Of this number',min:10,max:500,step:10,c:'ca'},{k:'p',seg:[[10,'10%'],[25,'25%'],[50,'50%'],[75,'75%'],[100,'100%'],[150,'150%']]}],
+ draw(s,W){
+  const grids=s.p>100?2:1,step=Math.min(28,(W-32-(grids-1)*16)/(grids*10)),total=grids*step*10+(grids-1)*16;
+  let o='';
+  for(let g=0;g<grids;g++)for(let j=0;j<100;j++){const i=g*100+j;o+=rect((W-total)/2+g*(step*10+16)+(j%10)*step,14+Math.floor(j/10)*step,step-2,step-2,i<s.p?FB:EMPTY,`class="click" data-part="${i}" stroke="${INK}" stroke-opacity=".2"`)}
+  const y=step*10+30,w=Math.min(520,W-70),x=(W-w)/2,max=grids;
+  o+=rect(x,y,w,18,EMPTY)+rect(x,y,w*s.p/100/max,18,FR);
+  for(let j=0;j<=4;j++){const X=x+w*j/4;o+=line(X,y,X,y+24,INK,1)+text(X,y+42,`${j*25*max}%`)+text(X,y+62,num(s.n*j*max/4),'style="font-weight:600"')}
+  const res=s.p*s.n/100;
+  return{H:y+76,svg:o,formula:`${B(s.p+'%')} of ${A(s.n)} = ${R(num(res))}`,caption:`${s.p}% = ${s.p}/100 = ${num(s.p/100)}. Tap a square to fill up to it.`};
+ },
+ click(s,i){s.p=i+1}
+},
+patterns:{
+ init:()=>({n:5,pair:'one'}),
+ controls:[{k:'pair',seg:[['one','One staircase'],['two','Add a flipped copy']]},{k:'n',label:'n',min:1,max:15,c:'ca'}],
+ draw(s,W){
+  const n=s.n,step=Math.min(32,(W-70)/(n+1),320/n),x=(W-step*(n+1))/2+14,two=s.pair==='two';let o='';
+  for(let r=0;r<n;r++){
+   for(let c=0;c<=n;c++){const first=c<=r;if(first||two)o+=rect(x+c*step,14+r*step,step-2,step-2,first?FA:FB)}
+   o+=text(x-16,14+r*step+step/2+4,r+1,`style="font-size:${Math.min(14,step*.75)}px"`);
+  }
+  if(two)o+=text(x+(n+1)*step/2,n*step+38,`${n} rows × ${n+1} columns`,'style="font-weight:600"');
+  const sum=n*(n+1)/2,terms=n<=6?Array.from({length:n},(_,i)=>i+1).join(' + '):`1 + 2 + … + ${n}`;
+  return{H:n*step+52,svg:o,formula:two?`${A(n)} × ${B(n+1)} ÷ 2 = ${R(sum)}`:`${terms}${n>1?' = '+R(sum):''}`,caption:two?`The rectangle has ${n*(n+1)} blocks, exactly two staircases of ${sum}.`:'Each row is one term. Add a flipped copy to find a shortcut.'};
+ }
+},
+area:{
+ init:()=>({a:3,b:5,view:'area'}),
+ controls:[{k:'view',seg:[['area','Area'],['perimeter','Perimeter'],['double','Double both sides']]},{k:'a',label:'Height',min:1,max:12,c:'ca'},{k:'b',label:'Width',min:1,max:12,c:'cb'}],
+ draw(s,W){
+  const dbl=s.view==='double',cells=dbl?24:12,rows=dbl?Math.max(12,s.a*2):12,step=Math.min(dbl?18:32,(W-80)/cells),x=(W-cells*step)/2+12,y=40;let o='';
+  for(let i=0;i<=cells;i++)o+=line(x+i*step,y,x+i*step,y+rows*step,'var(--line)',1);
+  for(let i=0;i<=rows;i++)o+=line(x,y+i*step,x+cells*step,y+i*step,'var(--line)',1);
+  const w=s.b*step,h=s.a*step,A_=s.a*s.b,P=2*(s.a+s.b);
+  if(dbl)o+=rect(x,y,w*2,h*2,FB,'fill-opacity=".3" stroke="var(--b)" stroke-width="2" stroke-dasharray="6 4"');
+  o+=rect(x,y,w,h,FA,`fill-opacity="${s.view==='perimeter'?.12:.45}" stroke="${s.view==='perimeter'?'var(--fb)':'var(--a)'}" stroke-width="${s.view==='perimeter'?6:2}"`);
+  if(s.view==='area')for(let r=0;r<s.a;r++)for(let c=0;c<s.b;c++)o+=rect(x+c*step+2,y+r*step+2,step-4,step-4,FA,'fill-opacity=".6"');
+  o+=text(x+w/2,26,`${s.b} units`,'style="font-weight:600"')+text(x-22,y+h/2+5,s.a,'style="font-weight:700;font-size:17px"');
+  o+=handle(x+w,y+h,'var(--bad)','corner','Drag to resize');
+  this.g={x,y,step};
+  const f=s.view==='area'?`Area = ${A(s.a)} × ${B(s.b)} = ${R(A_+' units²')}`:s.view==='perimeter'?`Perimeter = 2 × (${A(s.a)} + ${B(s.b)}) = ${R(P+' units')}`:`Area ${A(A_)} → ${B(A_*4)} ${R('(×4)')}`;
+  return{H:y+rows*step+20,svg:o,formula:f,caption:dbl?`Perimeter goes from ${P} to ${P*2} (×2). Area grows four times.`:`Area: ${A_} square units. Perimeter: ${P} units.`};
+ },
+ drag(s,n,x,y){const g=this.g;s.b=clamp(Math.round((x-g.x)/g.step),1,12);s.a=clamp(Math.round((y-g.y)/g.step),1,12)}
+},
+equations:{
+ init:()=>({m:2,x:4,c:3,tc:0,div:false}),
+ controls:[{k:'m',label:'Number of x boxes',min:1,max:4,c:'ca'},{k:'c',label:'Number added',min:0,max:10,c:'cb'},{k:'x',label:'Hidden value of x',min:1,max:8},{act:'sub',label:'Subtract 1 from both sides',off:s=>s.tc>=s.c},{act:'suball',label:'Subtract the whole number',off:s=>s.tc>=s.c},{act:'divide',label:'Divide both sides',off:s=>s.div||s.m<2||s.tc<s.c},{act:'restart',label:'Start over',off:s=>!s.tc&&!s.div}],
+ changed:s=>{s.tc=0;s.div=false},
+ sub:s=>s.tc++,suball:s=>s.tc=s.c,divide:s=>s.div=true,restart:s=>{s.tc=0;s.div=false},
+ draw(s,W){
+  const m=s.div?1:s.m,c=s.c-s.tc,right=s.div?s.x:s.m*s.x+s.c-s.tc,pw=W/2-22,y=210;let o='';
+  const pan=(cx,boxes,units)=>{
+   const per=Math.max(5,Math.min(10,Math.floor(pw/20))),u=Math.min(20,pw/per),rows=Math.ceil(units/per);
+   for(let i=0;i<units;i++)o+=rect(cx-per*u/2+(i%per)*u,y-(Math.floor(i/per)+1)*u,u-2,u-2,boxes<0?FR:FB);
+   const bw=Math.min(44,pw/4-4),base=y-rows*u-(rows?6:0);
+   for(let i=0;i<boxes;i++){const bx=cx+(i-boxes/2)*(bw+4)+2;o+=rect(bx,base-44,bw,42,FA)+text(bx+bw/2,base-17,'x','style="fill:#fff;font-size:20px;font-weight:700"')}
+   o+=rect(cx-pw/2,y,pw,8,INK);
+  };
+  pan(W*.25,m,c);pan(W*.75,-1,right);
+  o+=line(W*.25,y+22,W*.75,y+22,INK,6)+line(W*.25,y+8,W*.25,y+22,INK,4)+line(W*.75,y+8,W*.75,y+22,INK,4)+`<path d="M${W/2} ${y+25}l-30 45h60z" fill="${INK}"/>`;
+  const lhs=(mm,cc)=>`${A((mm>1?mm:'')+'x')}${cc?' + '+B(cc):''}`;
+  const solved=c===0&&m===1;
+  const cap=solved?`Solved: x = ${s.x}. Check: ${s.m} × ${s.x} + ${s.c} = ${s.m*s.x+s.c}.`:c>0?'Remove the same number of unit blocks from both pans.':`Share both pans into ${s.m} equal groups.`;
+  return{H:y+82,svg:o,formula:`${lhs(m,c)} = ${R(right)}`,caption:cap};
+ }
+},
+functions:{
+ init:()=>({m:2,q:3,px:2}),
+ controls:[{k:'m',label:'Slope m',min:-5,max:5,step:.5,c:'ca'},{k:'q',label:'Intercept b',min:-8,max:8,c:'cb'},{k:'px',label:'Read y at x =',min:-5,max:5}],
+ draw(s,W){
+  const size=Math.min(440,W-16),x0=(W-size)/2,u=size/20,cx=W/2,cy=10+size/2,X=v=>cx+v*u,Y=v=>cy-v*u;let o='';
+  for(let i=-10;i<=10;i++)o+=line(X(i),Y(-10),X(i),Y(10),'var(--line)',1)+line(X(-10),Y(i),X(10),Y(i),'var(--line)',1);
+  o+=line(X(-10),cy,X(10),cy,INK,2)+line(cx,Y(-10),cx,Y(10),INK,2);
+  for(let i=-8;i<=8;i+=4)if(i)o+=text(X(i),cy+17,num(i))+text(cx-15,Y(i)+5,num(i));
+  o+=text(X(10)-8,cy-9,'x','style="font-weight:700"')+text(cx+13,Y(10)+14,'y','style="font-weight:700"');
+  o+=`<clipPath id="clip"><rect x="${x0}" y="10" width="${size}" height="${size}"/></clipPath><g clip-path="url(#clip)">`+line(X(-11),Y(-11*s.m+s.q),X(11),Y(11*s.m+s.q),FA,4)+`</g>`;
+  const y1=s.m+s.q;
+  if(Math.abs(y1)<=10)o+=`<path d="M${X(0)} ${Y(s.q)}H${X(1)}V${Y(y1)}" fill="none" stroke="var(--bad)" stroke-width="2.5" stroke-dasharray="5 3"/>`;
+  const py=s.m*s.px+s.q;
+  if(Math.abs(py)<=10)o+=`<circle cx="${X(s.px)}" cy="${Y(py)}" r="7" fill="${FR}" stroke="#fff" stroke-width="2"/>`;
+  o+=handle(X(0),Y(s.q),FB,'int','Drag to change the intercept');
+  const hx=Math.abs(4*s.m+s.q)<=10?4:Math.abs(2*s.m+s.q)<=10?2:Math.abs(-2*s.m+s.q)<=10?-2:1;
+  o+=handle(X(hx),Y(clamp(s.m*hx+s.q,-10,10)),FA,'slope:'+hx,'Drag to change the slope');
+  this.g={cy,u,cx};
+  const term=`${A(num(s.m))}x`,tail=s.q?` ${s.q<0?'−':'+'} ${B(Math.abs(s.q))}`:'';
+  return{H:size+20,svg:o,formula:`y = ${term}${tail}`,caption:`At x = ${num(s.px)}: y = ${num(s.m)} × ${par(s.px)} + ${par(s.q)} = ${num(py)}.${Math.abs(py)>10?' That point is off the graph.':''} Slope: y changes by ${num(s.m)} for each step right.`};
+ },
+ drag(s,name,x,y){const g=this.g,v=(g.cy-y)/g.u;if(name==='int')s.q=clamp(Math.round(v),-8,8);else{const hx=+name.split(':')[1];s.m=clamp(Math.round((v-s.q)/hx*2)/2,-5,5)}}
+}
+};
+
+/* ---------- practice problems ---------- */
+const ri=(lo,hi)=>lo+Math.floor(Math.random()*(hi-lo+1)),pick=a=>a[ri(0,a.length-1)];
+const P=(q,a,hint,why,extra={})=>({q,a,hint,why,...extra});
+const GEN={
+integers(l){
+ if(l===3){const x=ri(-20,20),y=ri(-20,20),z=ri(-20,20);return P(`${num(x)} + ${par(y)} − ${par(z)} = ?`,x+y-z,'Work from left to right.',`${num(x)} + ${par(y)} = ${num(x+y)}, then ${num(x+y)} − ${par(z)} = ${num(x+y-z)}.`)}
+ let x=l===1?ri(0,10):ri(-12,12),y=l===1?ri(0,10):ri(-12,12);const plus=Math.random()<.5;if(l===1&&!plus&&y>x)[x,y]=[y,x];
+ const r=plus?x+y:x-y;return P(`${num(x)} ${plus?'+':'−'} ${par(y)} = ?`,r,'Picture the number line. Subtraction reverses the direction.',`Start at ${num(x)} and move ${Math.abs(r-x)} step(s) ${r>=x?'right':'left'} to reach ${num(r)}.`)
+},
+muldiv(l){
+ const x=l===1?ri(1,5):l===2?ri(2,12):ri(12,49),y=l===1?ri(1,5):l===2?ri(2,12):ri(3,9),t=ri(0,l===1?1:2);
+ if(t===0)return P(`${x} × ${y} = ?`,x*y,'Split one number into easier parts.',l===3?`${x-x%10} × ${y} + ${x%10} × ${y} = ${x*y}.`:`${y} groups of ${x} make ${x*y}.`);
+ if(t===1)return P(`${x*y} ÷ ${y} = ?`,x,`What times ${y} gives ${x*y}?`,`${x} × ${y} = ${x*y}, so the quotient is ${x}.`);
+ return P(`${y} × ? = ${x*y}`,x,'Division finds a missing factor.',`${x*y} ÷ ${y} = ${x}.`)
+},
+fractions(l){
+ if(l===1){const d=ri(2,8),n=ri(1,d-1);return P('What fraction of the bar is shaded?',n/d,'Count the shaded parts, then all the parts. Type it like 1/2.',`${n} of ${d} equal parts are shaded: ${n}/${d}.`,{fraction:true,show:`${n}/${d}`,bar:[n,d]})}
+ if(l===2){const d=ri(2,9),n=ri(1,d-1),k=ri(2,6);return P(`${n}/${d} = ?/${d*k}`,n*k,'What was the denominator multiplied by?',`${d} × ${k} = ${d*k}, so ${n} × ${k} = ${n*k}.`)}
+ if(Math.random()<.5){let d,n;do{d=ri(2,9);n=ri(1,d-1)}while(gcd(n,d)>1);const k=ri(2,6);return P(`Simplify ${n*k}/${d*k}.`,n/d,'Divide both parts by their greatest common factor.',`Divide both by ${k}: ${n}/${d}.`,{fraction:true,lowest:true,show:`${n}/${d}`})}
+ const d=ri(5,12),x=ri(1,d-2),y=ri(1,d-1-x);return P(`${x}/${d} + ${y}/${d} = ?`,(x+y)/d,'The size of the pieces stays the same.',`Add the numerators: ${x+y}/${d}.`,{fraction:true,show:`${x+y}/${d}`})
+},
+percent(l){
+ if(l===1){const d=pick([100,10,2,4,5]),n=ri(1,d-1);return P(`${n}/${d} is what percent?`,n*100/d,'Rewrite it as a number out of 100.',`${n}/${d} = ${n*100/d}/100 = ${n*100/d}%.`,{unit:'%'})}
+ if(l===2){const p=pick([10,25,50,75]),n=ri(1,20)*20;return P(`What is ${p}% of ${n}?`,p*n/100,'10% is one tenth. 25% is one quarter.',`${p}/100 × ${n} = ${p*n/100}.`)}
+ const p=ri(1,19)*5,n=pick([20,40,60,80,120,200]);
+ if(Math.random()<.5)return P(`What is ${p}% of ${n}?`,p*n/100,'Find 10% or 5% first.',`${n} × ${p} ÷ 100 = ${num(p*n/100)}.`);
+ const part=p*n/100;return P(`${num(part)} is what percent of ${n}?`,p,'Divide the part by the whole, then multiply by 100.',`${num(part)} ÷ ${n} × 100 = ${p}%.`,{unit:'%'})
+},
+patterns(l){
+ if(l===2){const s=ri(-5,10),d=pick([-4,-3,2,3,4,5,6]);return P(`What comes next? ${[0,1,2,3].map(i=>num(s+d*i)).join(', ')}, …`,s+4*d,'Find the change between neighbours.',`Each term changes by ${num(d)}, so the next is ${num(s+4*d)}.`)}
+ const n=l===1?ri(3,8):ri(2,10)*10;return P(`1 + 2 + 3 + … + ${n} = ?`,n*(n+1)/2,'Use n(n + 1) ÷ 2.',`${n} × ${n+1} ÷ 2 = ${n*(n+1)/2}.`)
+},
+area(l){
+ const h=ri(2,l===1?9:15),w=ri(2,l===1?9:15);
+ if(l===1||(l===2&&Math.random()<.5))return P(`What is the area of a ${h} by ${w} rectangle?`,h*w,'Multiply the side lengths.',`${h} × ${w} = ${h*w} square units.`,{unit:'units²'});
+ if(l===2)return P(`What is the perimeter of a ${h} by ${w} rectangle?`,2*(h+w),'Add all four sides.',`2 × (${h} + ${w}) = ${2*(h+w)} units.`,{unit:'units'});
+ if(Math.random()<.5)return P(`A rectangle has area ${h*w} and height ${h}. What is its width?`,w,'Area = height × width.',`${h*w} ÷ ${h} = ${w}.`,{unit:'units'});
+ return P(`A rectangle has perimeter ${2*(h+w)} and height ${h}. What is its width?`,w,'Half the perimeter is height + width.',`${2*(h+w)} ÷ 2 = ${h+w}, and ${h+w} − ${h} = ${w}.`,{unit:'units'})
+},
+equations(l){
+ const x=l===3?ri(-9,9):ri(1,12),m=ri(2,9),c=l===3?pick([-1,1])*ri(1,15):ri(1,15);
+ if(l===1)return P(`x + ${c} = ${x+c}`,x,'Subtract the same number from both sides.',`x = ${x+c} − ${c} = ${x}.`,{pre:'x ='});
+ if(l===2)return P(`${m}x = ${m*x}`,x,'Divide both sides by the coefficient.',`x = ${m*x} ÷ ${m} = ${x}.`,{pre:'x ='});
+ const t=m*x+c;return P(`${m}x ${c<0?'−':'+'} ${Math.abs(c)} = ${num(t)}`,x,'Undo the addition or subtraction first, then divide.',`${m}x = ${num(m*x)}, so x = ${num(x)}.`,{pre:'x ='})
+},
+functions(l){
+ const m=l===1?ri(1,5):pick([-5,-4,-3,-2,-1,2,3,4,5]),b=l===1?ri(0,9):ri(-9,9),x=l===1?ri(0,6):ri(-5,6),eq=`y = ${num(m)}x ${b<0?'−':'+'} ${Math.abs(b)}`;
+ if(l<3)return P(`If ${eq}, find y when x = ${num(x)}.`,m*x+b,'Replace x with the number, then multiply first.',`${num(m)} × ${par(x)} + ${par(b)} = ${num(m*x+b)}.`,{pre:'y ='});
+ const x1=ri(-4,2),x2=x1+ri(1,4),y1=m*x1+b,y2=m*x2+b;
+ return P(`A line passes through (${num(x1)}, ${num(y1)}) and (${num(x2)}, ${num(y2)}). What is its slope?`,m,'Slope = change in y ÷ change in x.',`(${num(y2)} − ${par(y1)}) ÷ (${num(x2)} − ${par(x1)}) = ${num(m)}.`,{pre:'m ='})
+}
+};
+function parseAnswer(raw){
+ const s=raw.replace(/[−–]/g,'-').replace(/[\s,%]/g,'');
+ let m=s.match(/^(-?(?:\d+\.?\d*|\.\d+))$/);if(m)return{v:+m[1]};
+ m=s.match(/^(-?\d+)\/(\d+)$/);if(m&&+m[2])return{v:m[1]/m[2],n:+m[1],d:+m[2]};
+ return null;
+}
+/* ---------- games ---------- */
+let gameTimer=null,gameView=null;
+const stopGame=()=>{clearInterval(gameTimer);clearTimeout(gameTimer);gameTimer=null};
+const GAMES=[
+{id:'sprint',icon:'⏱',name:'60-second sprint',desc:'Answer as many as you can. Three in a row raises your points.'},
+{id:'match',icon:'▦',name:'Match pairs',desc:'Flip cards to pair each problem with an equal value.'},
+{id:'line',icon:'⌖',name:'Number line target',desc:'Place numbers, fractions and percents as precisely as you can.'}
+];
+const best=k=>data.games[k];
+function gamesHome(){
+ stopGame();gameView=null;
+ const line={sprint:best('sprint-mix')?`Best mixed score: ${best('sprint-mix')}`:'No score yet',match:best('match-times')?`Best times-table board: ${best('match-times')} moves`:'No score yet',line:best('line')?`Best score: ${best('line')} of 800`:'No score yet'};
+ $('main').innerHTML=`<h1 tabindex="-1">Games</h1><p class="lead">Short rounds that put the ideas to work.</p><div class="games">${GAMES.map(g=>`<button class="game" data-g="${g.id}"><span class="gico" aria-hidden="true">${g.icon}</span><strong>${g.name}</strong><span>${g.desc}</span><small>${line[g.id]}</small></button>`).join('')}</div>`;
+ document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>openGame(b.dataset.g));
+}
+function openGame(g){
+ stopGame();gameView=g;
+ const info=GAMES.find(x=>x.id===g);
+ $('main').innerHTML=`<div class="row between"><h1 tabindex="-1">${info.name}</h1><button id="back">All games</button></div><p class="lead">${info.desc}</p><div id="game" style="margin-top:22px"></div>`;
+ $('back').onclick=gamesHome;
+ ({sprint:()=>sprintSetup($('game'),'mix'),match:matchGame,line:lineGame})[g]();
+ $('main').querySelector('h1').focus({preventScroll:true});
+}
+const barSvg=([n,d])=>`<svg viewBox="0 0 400 46" style="width:min(360px,100%);display:block;margin:0 auto 16px" role="img" aria-label="Bar with ${n} of ${d} equal parts shaded">${Array.from({length:d},(_,i)=>rect(2+i*396/d,2,396/d,42,i<n?FB:EMPTY,'stroke="var(--ink)" stroke-width="1.5"')).join('')}</svg>`;
+
+/* sprint */
+function choicesFor(p){
+ const right=p.show||num(p.a),set=new Map([[right,p.a]]);
+ const add=(label,v)=>{if(![...set.values()].some(x=>Math.abs(x-v)<1e-9)&&!set.has(label))set.set(label,v)};
+ for(let k=0;set.size<4&&k<200;k++){
+  if(p.fraction){const[n,d]=p.show.split('/').map(Number),x=Math.max(1,n+ri(-3,3)),y=Math.max(2,d+ri(-2,3));add(`${x}/${y}`,x/y)}
+  else{let v=pick([p.a+1,p.a-1,p.a+2,p.a-2,p.a+10,p.a-10,-p.a,p.a+ri(-9,9)]);if(p.a>=0&&p.signed!==true&&v<0)v=Math.abs(v);v=Math.round(v*100)/100;add(num(v),v)}
+ }
+ return shuffle([...set.keys()]).map(label=>({label,ok:label===right}));
+}
+function sprintSetup(box,id){
+ stopGame();
+ const key='sprint-'+id,isMix=id==='mix';
+ box.innerHTML=`<section class="panel work play">${isMix?'<h2>Mixed questions from all topics</h2>':`<h2>${byId(id).name} sprint</h2>`}<p>You have 60 seconds. Each correct answer earns 10 points, plus a streak bonus. A wrong answer ends your streak. Keys 1 to 4 also work.</p><p>Best score: <b>${best(key)||0}</b></p><button class="primary" id="go">Start sprint</button></section>`;
+ box.querySelector('#go').onclick=()=>runSprint(box,id);
+}
+function runSprint(box,id){
+ stopGame();
+ const key='sprint-'+id,end=Date.now()+60000;let score=0,streak=0,right=0,total=0,p,opts,locked=false;const missed=[];
+ box.innerHTML=`<section class="panel work play"><div class="row between"><div class="stats"><span>Score <b id="sc">0</b></span><span>Streak <b id="st">0</b></span></div><div class="stats"><span><b id="tm">60</b> s</span></div></div><div class="timebar"><i id="tb"></i></div><div id="qa"></div><p id="fb" class="flash" aria-live="polite"></p><button id="quit">End now</button></section>`;
+ const q=s=>box.querySelector(s);
+ const ask=()=>{
+  const t=id==='mix'?pick(TOPICS).id:id;p=GEN[t](right<5?1:2);opts=choicesFor(p);locked=false;
+  q('#qa').innerHTML=`<p id="question">${p.q}</p>${p.bar?barSvg(p.bar):''}<div class="answers">${opts.map((o,i)=>`<button data-i="${i}"><kbd>${i+1}</kbd>${o.label}</button>`).join('')}</div>`;
+  q('#qa').querySelectorAll('button').forEach(b=>b.onclick=()=>choose(+b.dataset.i));
+ };
+ const choose=i=>{
+  if(locked||!opts[i])return;locked=true;total++;
+  const bs=q('#qa').querySelectorAll('button'),ok=opts[i].ok;
+  bs[i].classList.add(ok?'good':'bad');bs[opts.findIndex(o=>o.ok)].classList.add('good');
+  if(ok){right++;streak++;const gain=10+Math.min(20,Math.floor(streak/3)*5);score+=gain;q('#fb').textContent=`+${gain}`;q('#fb').className='flash r'}
+  else{streak=0;missed.push(`${p.q} Answer: ${p.show||num(p.a)}`);q('#fb').textContent=`Answer: ${p.show||num(p.a)}`;q('#fb').className='flash miss'}
+  q('#sc').textContent=score;q('#st').textContent=streak;
+  gameKeys.next=setTimeout(()=>{if(gameTimer){q('#fb').textContent='';ask()}},ok?350:1300);
+ };
+ const finish=()=>{
+  stopGame();clearTimeout(gameKeys.next);gameKeys.fn=null;
+  const record=score>(best(key)||0);if(record){data.games[key]=score;save()}
+  box.innerHTML=`<section class="panel work play"><h2>${record?'New best score':'Time to review'}</h2><p class="big">${score} points</p><p>${right} correct out of ${total} answered. Best: ${best(key)||0}.</p>${missed.length?`<h3>Worth another look</h3><ul>${missed.slice(-5).map(m=>`<li>${m}</li>`).join('')}</ul>`:''}<button class="primary" id="again">Play again</button></section>`;
+  box.querySelector('#again').onclick=()=>runSprint(box,id);box.querySelector('#again').focus({preventScroll:true});
+ };
+ gameKeys.fn=k=>choose(+k-1);
+ q('#quit').onclick=finish;
+ gameTimer=setInterval(()=>{if(!box.contains(q('#tm'))){stopGame();return}const left=Math.max(0,end-Date.now());q('#tm').textContent=Math.ceil(left/1000);q('#tb').style.width=left/600+'%';if(!left)finish()},200);
+ ask();
+}
+const gameKeys={fn:null,next:0};
+addEventListener('keydown',e=>{if(gameKeys.fn&&gameTimer&&/^[1-4]$/.test(e.key)&&!e.ctrlKey&&!e.metaKey&&!e.altKey)gameKeys.fn(e.key)});
+
+/* match pairs */
+const DECKS={
+ times:['Times tables',()=>{const o=[];for(let a=2;a<=12;a++)for(let b=a;b<=12;b++)o.push([`${a} × ${b}`,a*b]);return o}],
+ parts:['Fractions and percents',()=>[['1/2','50%'],['1/4','25%'],['3/4','75%'],['1/5','20%'],['2/5','40%'],['3/5','60%'],['4/5','80%'],['1/10','10%'],['3/10','30%'],['7/10','70%'],['9/10','90%'],['1/20','5%']]],
+ signs:['Integers',()=>{const o=[];for(let a=-9;a<=9;a++)for(let b=-9;b<=9;b++)if(a&&b)o.push([`${num(a)} + ${par(b)}`,num(a+b)]);return o}]
+};
+function matchGame(deck='times'){
+ const seen=new Set(),pairs=[];
+ for(const[q,a]of shuffle(DECKS[deck][1]())){if(!seen.has(String(a))){seen.add(String(a));pairs.push([q,String(a)])}if(pairs.length===8)break}
+ const cards=shuffle(pairs.flatMap((p,i)=>[{t:p[0],i},{t:p[1],i}]));
+ let open=[],moves=0,found=0,busy=false;const key='match-'+deck;
+ const box=$('game');
+ box.innerHTML=`<section class="panel work"><div class="row between"><div class="seg" role="group" aria-label="Card set">${Object.entries(DECKS).map(([k,v])=>`<button data-d="${k}" aria-pressed="${k===deck}">${v[0]}</button>`).join('')}</div><div class="stats"><span>Moves <b id="mv">0</b></span><span>Fewest <b>${best(key)||'–'}</b></span></div></div><div class="cards">${cards.map((c,i)=>`<button data-c="${i}" aria-label="Card ${i+1}, face down">?</button>`).join('')}</div><div id="mm" aria-live="polite"></div><button id="new">New board</button></section>`;
+ const els=[...box.querySelectorAll('[data-c]')];
+ const face=(i,up)=>{els[i].textContent=up?cards[i].t:'?';els[i].classList.toggle('up',up);els[i].setAttribute('aria-label',up?cards[i].t:`Card ${i+1}, face down`)};
+ els.forEach((el,i)=>el.onclick=()=>{
+  if(busy||open.includes(i)||el.classList.contains('good'))return;face(i,true);open.push(i);if(open.length<2)return;
+  moves++;box.querySelector('#mv').textContent=moves;const[a,b]=open;
+  if(cards[a].i===cards[b].i){els[a].classList.add('good');els[b].classList.add('good');open=[];
+   if(++found===8){const record=!best(key)||moves<best(key);if(record){data.games[key]=moves;save()}box.querySelector('#mm').innerHTML=`<p class="msg good">All pairs found in ${moves} moves.${record?' That is your best so far.':''}</p>`}}
+  else{busy=true;gameTimer=setTimeout(()=>{face(a,false);face(b,false);open=[];busy=false},1100)}
+ });
+ box.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{stopGame();matchGame(b.dataset.d)});
+ box.querySelector('#new').onclick=()=>{stopGame();matchGame(deck)};
+}
+
+/* number line target */
+function lineRounds(){
+ const d1=pick([4,5,8]),n1=ri(1,d1-1),d2=pick([3,6,10]),n2=ri(1,d2-1),p=ri(1,19)*5,q=ri(1,19)*5;
+ const ints=(lo,hi)=>{const v=ri(lo+1,hi-1);return{label:num(v),v,lo,hi}};
+ return shuffle([ints(-10,10),ints(0,100),ints(-50,50),{label:`${n1}/${d1}`,v:n1/d1,lo:0,hi:1},{label:`${n2}/${d2}`,v:n2/d2,lo:0,hi:1},{label:`${p}%`,v:p/100,lo:0,hi:1},{label:num(q/100),v:q/100,lo:0,hi:1},{label:`${ri(1,9)*10+5}`,get v(){return+this.label},lo:0,hi:100}]);
+}
+function lineGame(){
+ const rounds=lineRounds(),box=$('game');let k=0,total=0;
+ const show=()=>{
+  const r=rounds[k];let done=false;
+  box.innerHTML=`<section class="panel work play"><div class="row between"><div class="stats"><span>Round <b>${k+1}</b> of ${rounds.length}</span></div><div class="stats"><span>Score <b id="ls">${total}</b></span></div></div><p id="question">Where is ${r.label}?</p><div class="nline"><div class="track"></div><i id="truth" hidden></i><input type="range" id="guess" min="0" max="1000" value="500" aria-label="Position on the number line from ${num(r.lo)} to ${num(r.hi)}"><div class="row between"><b>${num(r.lo)}</b><b>${num(r.hi)}</b></div></div><div id="lm" aria-live="polite"></div><button class="primary" id="lock">Lock in</button></section>`;
+  const q=s=>box.querySelector(s);
+  q('#lock').onclick=()=>{
+   if(done){if(++k<rounds.length){show();return}
+    const record=total>(best('line')||0);if(record){data.games.line=total;save()}
+    box.innerHTML=`<section class="panel work play"><h2>${record?'New best score':'Round complete'}</h2><p class="big">${total} of ${rounds.length*100}</p><button class="primary" id="again">Play again</button></section>`;q('#again').onclick=lineGame;return}
+   done=true;const pos=(r.v-r.lo)/(r.hi-r.lo),guess=q('#guess').value/1000,off=Math.abs(pos-guess),pts=Math.max(0,Math.round(100-Math.max(0,off-.01)*500));total+=pts;
+   q('#guess').disabled=true;const t=q('#truth');t.hidden=false;t.style.left=`calc(14px + (100% - 28px) * ${pos})`;
+   q('#ls').textContent=total;const val=r.lo+guess*(r.hi-r.lo);
+   q('#lm').innerHTML=`<p class="msg ${pts>=80?'good':'info'}">${pts} points. You chose about ${num(Math.round(val*100)/100)}; the green marker shows ${r.label}.</p>`;
+   q('#lock').textContent=k+1<rounds.length?'Next round':'See score';
+  };
+ };
+ show();
+}
+/* ---------- app ---------- */
+const $=id=>document.getElementById(id);
+const KEY='mathLab3';
+const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
+const blank=()=>({quiz:{},solved:{},best:{},level:{},games:{},last:null});
+let data=blank();
+try{
+ const saved=JSON.parse(store.get(KEY)||'null');
+ if(saved)data={...data,...saved};
+ else{ /* carry over progress from v0.2 */
+  const old=JSON.parse(store.get('mathLab')||'{}'),map={0:'integers',2:'muldiv',4:'fractions',5:'percent',7:'patterns',8:'area',9:'equations',10:'functions'};
+  for(const k in map)if(old[k])data.quiz[map[k]]=true;
+ }
+}catch{}
+const save=()=>store.set(KEY,JSON.stringify(data));
+const byId=id=>TOPICS.find(t=>t.id===id);
+const states={},tabOf={},sessions={};
+let topic=null,model=null,state=null,quizState={},tableState=null;
+
+const atGames=()=>location.hash==='#games';
+function nav(){
+ $('nav').innerHTML=`<a href="#home" ${topic||atGames()?'':'aria-current="page"'}><span class="ico">⌂</span>All topics<span></span></a><a href="#games" ${atGames()?'aria-current="page"':''}><span class="ico" aria-hidden="true">★</span>Games<span></span></a>`+TOPICS.map(t=>`<a href="#${t.id}" ${topic===t?'aria-current="page"':''}><span class="ico" aria-hidden="true">${t.icon}</span>${t.name}${data.quiz[t.id]?'<span class="done" aria-label="completed">✓</span>':'<span></span>'}</a>`).join('');
+ const n=TOPICS.filter(t=>data.quiz[t.id]).length;
+ $('progress').textContent=`${n} of ${TOPICS.length} quizzes passed`;
+ $('meter').style.width=n/TOPICS.length*100+'%';
+}
+
+
+const POS={wide:{integers:[17,15],muldiv:[50,15],patterns:[83,15],fractions:[17,50],area:[50,50],equations:[83,50],percent:[17,85],functions:[83,85]},
+ narrow:{integers:[26,12],muldiv:[74,12],fractions:[26,37],area:[74,37],percent:[26,62],equations:[74,62],patterns:[26,87],functions:[74,87]}};
+function home(){
+ const wide=$('main').clientWidth>=640,pos=POS[wide?'wide':'narrow'],h=wide?430:600;
+ const next=(data.last&&!data.quiz[data.last]&&byId(data.last))||TOPICS.find(t=>!data.quiz[t.id])||TOPICS[0];
+ let paths='';const seen=new Set();
+ for(const t of TOPICS)for(const l of t.links){const k=[t.id,l].sort().join('|');if(seen.has(k))continue;seen.add(k);const[a,b]=pos[t.id],[c,d]=pos[l];paths+=`<path data-k="${k}" d="M${a} ${b}L${c} ${d}" vector-effect="non-scaling-stroke"/>`}
+ $('main').innerHTML=`<div class="homehead"><div><h1 tabindex="-1">See how math works</h1><p class="lead">Move the models, learn the idea, then try it yourself. Every topic is open.</p></div><a class="chip" href="#${next.id}" id="start">${data.last?'Continue with':'Start with'}&nbsp;<b>${next.name}</b></a></div>
+ <div id="map" class="${wide?'':'narrow'}" style="height:${h}px"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${paths}</svg>${TOPICS.map(t=>`<a class="node ${data.quiz[t.id]?'complete':''}" data-id="${t.id}" href="#${t.id}" style="left:${pos[t.id][0]}%;top:${pos[t.id][1]}%"><span class="ico" aria-hidden="true">${t.icon}</span><span><strong>${t.name}</strong><small>${data.quiz[t.id]?'✓ Quiz passed':data.solved[t.id]?data.solved[t.id]+' problems solved':t.short}</small></span></a>`).join('')}</div>
+ <p>Lines join related topics. Point at a topic to see its connections.</p><section class="panel homeplay"><div><h2>Ready for a challenge?</h2><p>Beat the clock, match pairs or hit a target on the number line.</p></div><a class="chip" href="#games">Play games</a></section>`;
+ for(const node of document.querySelectorAll('.node')){
+  const id=node.dataset.id,t=byId(id);
+  const hi=on=>{document.querySelectorAll('#map path').forEach(p=>{const[a,b]=p.dataset.k.split('|');const rel=(a===id&&t.links.includes(b))||(b===id&&t.links.includes(a));p.classList.toggle('on',on&&rel)});document.querySelectorAll('.node').forEach(n=>n.classList.toggle('near',on&&t.links.includes(n.dataset.id)))};
+  node.onpointerenter=node.onfocus=()=>hi(true);node.onpointerleave=node.onblur=()=>hi(false);
+ }
+}
+
+/* topic page */
+const tabsFor=t=>[['explore','Explore'],['learn','Learn'],['practice','Practice'],['challenge','Challenge'],...(t.id==='muldiv'?[['table','Times table']]:[]),['quiz','Quiz']];
+function topicPage(){
+ const t=topic;
+ $('main').innerHTML=`<h1 tabindex="-1">${t.name}</h1><p class="lead">${t.intro}</p><div class="tabs" role="tablist">${tabsFor(t).map(([k,n])=>`<button role="tab" id="tab-${k}" data-tab="${k}" aria-controls="view">${n}</button>`).join('')}</div><div id="view" role="tabpanel"></div>`;
+ const tabs=[...document.querySelectorAll('[role=tab]')];
+ tabs.forEach((b,i)=>{b.onclick=()=>showTab(b.dataset.tab);b.onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){const n=tabs[(i+d+tabs.length)%tabs.length];n.click();n.focus()}}});
+ showTab(tabOf[t.id]||'explore');
+}
+function showTab(k){
+ tabOf[topic.id]=k;stopGame();
+ document.querySelectorAll('[role=tab]').forEach(b=>{const on=b.dataset.tab===k;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1});
+ $('view').setAttribute('aria-labelledby','tab-'+k);
+ ({explore,learn,practice,table:timesTable,quiz,challenge:()=>sprintSetup($('view'),topic.id)})[k]();
+}
+
+/* explore */
+function explore(){
+ const id=topic.id;model=MODELS[id];state=states[id]||=model.init();
+ $('view').innerHTML=`<div class="explore"><div class="stage"><div id="formula" aria-live="polite"></div><div id="canvas"><svg id="visual" role="img" aria-label="Interactive model of ${topic.name}"></svg></div><p id="caption"></p></div><div class="panel side-controls"><div id="controls"></div></div></div>${id==='functions'?'<div class="panel" style="margin-top:16px"><h3>Table of values</h3><div class="scroll" id="values"></div></div>':''}`;
+ $('canvas').classList.toggle('plain',['muldiv','area','functions'].includes(id));
+ const box=$('controls');
+ model.controls.forEach((c,i)=>{
+  const el=document.createElement('div');el.dataset.i=i;
+  if(c.seg){el.className='wide';el.innerHTML=`<div class="seg" role="group">${c.seg.map(([v,n])=>`<button data-v="${v}">${n}</button>`).join('')}</div>`;el.querySelectorAll('button').forEach((b,j)=>b.onclick=()=>{state[c.k]=c.seg[j][0];model.changed?.(state);update()})}
+  else if(c.act){let row=box.querySelector('.actions');if(!row){row=document.createElement('div');row.className='wide actions';box.append(row)}const b=document.createElement('button');b.textContent=c.label;b.dataset.i=i;b.onclick=()=>{model[c.act](state);update()};row.append(b);return}
+  else{el.className='ctl '+(c.c||'');const cid='c-'+c.k;el.innerHTML=`<label for="${cid}"><span>${c.label}</span><output></output></label><div class="ctlrow"><button aria-label="Decrease ${c.label}">−</button><input id="${cid}" type="range" min="${c.min}" max="${c.max}" step="${c.step||1}"><button aria-label="Increase ${c.label}">+</button></div>`;
+   const input=el.querySelector('input'),[dec,inc]=el.querySelectorAll('button');
+   const set=v=>{state[c.k]=clamp(v,c.min,c.max);model.changed?.(state);update()};
+   input.oninput=()=>set(+input.value);dec.onclick=()=>set(state[c.k]-(c.step||1));inc.onclick=()=>set(state[c.k]+(c.step||1))}
+  box.append(el);
+ });
+ const svg=$('visual');let dragging=null;
+ const point=e=>{const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());return[p.x,p.y]};
+ svg.onpointerdown=e=>{const h=e.target.closest('[data-drag]');if(h){dragging=h.dataset.drag;svg.setPointerCapture(e.pointerId);e.preventDefault()}};
+ svg.onpointermove=e=>{if(dragging){model.drag(state,dragging,...point(e));update()}};
+ svg.onpointerup=svg.onpointercancel=()=>dragging=null;
+ /* keep touch scrolling from stealing a drag */
+ svg.addEventListener('touchstart',e=>{if(e.target.closest('[data-drag]'))e.preventDefault()},{passive:false});
+ svg.onclick=e=>{const p=e.target.closest('[data-part]');if(p){model.click(state,+p.dataset.part);update()}};
+ update();
+}
+function update(){
+ const svg=$('visual');if(!svg)return;
+ const W=Math.max(280,Math.round($('canvas').clientWidth)),out=model.draw(state,W);
+ svg.setAttribute('viewBox',`0 0 ${W} ${out.H}`);svg.style.height=out.H+'px';svg.innerHTML=out.svg;
+ $('formula').innerHTML=out.formula;$('caption').textContent=out.caption;
+ model.controls.forEach((c,i)=>{
+  const el=$('controls').querySelector(`[data-i="${i}"]`);
+  if(c.seg)el.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',state[c.k]===c.seg[j][0]));
+  else if(c.act)el.disabled=!!c.off?.(state);
+  else{el.hidden=!!c.show&&!c.show(state);el.querySelector('input').value=state[c.k];el.querySelector('output').textContent=num(state[c.k]);const[d,u]=el.querySelectorAll('button');d.disabled=state[c.k]<=c.min;u.disabled=state[c.k]>=c.max}
+ });
+ if($('values')){const xs=[-3,-2,-1,0,1,2,3];$('values').innerHTML=`<table class="vals"><tr><th scope="row">x</th>${xs.map(x=>`<td>${num(x)}</td>`).join('')}</tr><tr><th scope="row">y</th>${xs.map(x=>`<td class="r">${num(state.m*x+state.q)}</td>`).join('')}</tr></table>`}
+}
+
+/* learn */
+function learn(){
+ const t=topic;
+ $('view').innerHTML=`<div class="learn"><div class="stack"><section class="panel"><h2>The idea</h2>${t.explain.map(p=>`<p>${p}</p>`).join('')}<div class="example"><h3>Worked example: ${t.example[0]}</h3><p>${t.example[1]}</p></div>${t.extra?`<h3>${t.extra[0]}</h3>${t.extra[1].map(p=>`<p>${p}</p>`).join('')}`:''}</section><section class="panel"><h2>Common questions</h2>${t.faqs.map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('')}</section></div><div class="stack"><section class="panel"><h2>Key words</h2><dl>${t.vocab.map(([w,d])=>`<dt>${w}</dt><dd>${d}</dd>`).join('')}</dl></section><section class="panel"><h2>Related topics</h2><div class="chips">${t.links.map(l=>`<a class="chip" href="#${l}">${byId(l).name}</a>`).join('')}</div></section></div></div><div class="row" style="margin-top:20px"><button class="primary" id="toPractice">Practice this topic</button></div>`;
+ $('toPractice').onclick=()=>showTab('practice');
+}
+
+/* practice */
+function practice(){
+ const id=topic.id,s=sessions[id]||={streak:0,p:null,tries:0,over:false,msg:null};
+ const level=data.level[id]||1;
+ const fresh=()=>{let p,n=0;do p=GEN[id](data.level[id]||1);while(s.p&&p.q+p.show===s.p.q+s.p.show&&++n<9);s.p=p;s.tries=0;s.over=false;s.msg=null;s.hint=false;s.typed=''};
+ if(!s.p)fresh();
+ const paint=()=>{
+  const p=s.p;
+  const bar=p.bar?`<svg viewBox="0 0 400 46" style="width:min(400px,100%);display:block;margin-bottom:16px" role="img" aria-label="Bar with ${p.bar[0]} of ${p.bar[1]} equal parts shaded">${Array.from({length:p.bar[1]},(_,i)=>rect(2+i*396/p.bar[1],2,396/p.bar[1],42,i<p.bar[0]?FB:EMPTY,'stroke="var(--ink)" stroke-width="1.5"')).join('')}</svg>`:'';
+  $('view').innerHTML=`<section class="panel work"><div class="row between"><div class="seg" role="group" aria-label="Difficulty">${['Easy','Medium','Hard'].map((n,i)=>`<button data-l="${i+1}" aria-pressed="${(data.level[id]||1)===i+1}">${n}</button>`).join('')}</div><div class="stats"><span>Streak <b>${s.streak}</b></span><span>Best <b>${data.best[id]||0}</b></span><span>Solved <b>${data.solved[id]||0}</b></span></div></div>
+  <p id="question">${p.q}</p>${bar}<form class="row" id="form" autocomplete="off">${p.pre?`<b style="font-size:24px">${p.pre}</b>`:''}<input id="answer" aria-label="Your answer" inputmode="${p.fraction?'text':'decimal'}" placeholder="${p.fraction?'e.g. 1/2':'Answer'}" ${s.over?'disabled':''}>${p.unit?`<span>${p.unit}</span>`:''}${p.fraction?'':`<button type="button" id="sign" aria-label="Toggle negative sign" ${s.over?'disabled':''}>±</button>`}${s.over?'<button type="button" class="primary" id="next">Next problem</button>':'<button class="primary">Check</button>'}</form>
+  <div aria-live="polite">${s.msg?`<p class="msg ${s.msg[0]}">${s.msg[1]}</p>`:''}${s.hint&&!s.over?`<p class="msg info">Hint: ${p.hint}</p>`:''}</div>
+  <div class="row" style="margin-top:18px">${s.over?'':`<button id="hintBtn" ${s.hint?'disabled':''}>Show hint</button><button id="reveal">Show solution</button><button id="skip">Skip</button>`}</div></section>`;
+  const input=$('answer');input.value=s.typed||'';input.oninput=()=>s.typed=input.value;
+  document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{data.level[id]=+b.dataset.l;save();fresh();paint()});
+  $('form').onsubmit=e=>{e.preventDefault();if(!s.over)grade(input.value)};
+  if($('sign'))$('sign').onclick=()=>{input.value=/^\s*[-−]/.test(input.value)?input.value.replace(/^\s*[-−]/,''):'-'+input.value;s.typed=input.value;input.focus()};
+  if($('next'))$('next').onclick=()=>{fresh();paint();$('answer').focus()};
+  if($('hintBtn'))$('hintBtn').onclick=()=>{s.hint=true;paint();$('answer').focus()};
+  if($('reveal'))$('reveal').onclick=()=>{s.over=true;s.streak=0;s.msg=['info',`Answer: ${p.show||num(p.a)}. ${p.why}`];paint();$('next').focus()};
+  if($('skip'))$('skip').onclick=()=>{s.streak=0;fresh();paint();$('answer').focus()};
+ };
+ const grade=raw=>{
+  const p=s.p,r=parseAnswer(raw);
+  if(!r){s.msg=['bad',p.fraction?'Type a fraction like 3/4.':'Type a number, such as 12, −3 or 2.5.'];paint();$('answer').focus();return}
+  const right=Math.abs(r.v-p.a)<1e-9;
+  if(right&&p.lowest&&!(r.d&&gcd(r.n,r.d)===1)){s.msg=['bad','That has the right value. Now write it in simplest form.'];paint();$('answer').focus();return}
+  if(right){
+   s.over=true;data.solved[id]=(data.solved[id]||0)+1;
+   if(!s.tries){s.streak++;data.best[id]=Math.max(data.best[id]||0,s.streak)}
+   s.msg=['good',`Correct. ${p.why}`];save();paint();$('next').focus();
+  }else{s.tries++;s.streak=0;if(s.tries>1)s.hint=true;s.msg=['bad',s.tries>1?'Not yet. Use the hint, or look at the solution.':'Not quite. Try again.'];paint();$('answer').focus();$('answer').select()}
+ };
+ paint();
+}
+
+/* quiz */
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=ri(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+function quiz(){
+ const id=topic.id,q=quizState[id]||={order:topic.quiz.map(x=>shuffle(x[1].map((_,i)=>i))),picked:{}};
+ const n=topic.quiz.length,answered=Object.keys(q.picked).length,score=Object.values(q.picked).filter(v=>v===0).length;
+ $('view').innerHTML=`<section class="panel work">${topic.quiz.map((item,k)=>{const sel=q.picked[k],has=sel!==undefined;return`<fieldset class="q"><legend>${k+1}. ${item[0]}</legend>${q.order[k].map(o=>`<button class="opt ${has&&o===0?'good':has&&o===sel?'bad':''}" data-k="${k}" data-o="${o}" ${has?'disabled':''}>${has&&o===0?'✓ ':has&&o===sel?'✗ ':''}${item[1][o]}</button>`).join('')}${has?`<p class="msg ${sel===0?'good':'bad'}">${sel===0?'Correct.':'Not this one.'} ${item[2]}</p>`:''}</fieldset>`}).join('')}
+ <div aria-live="polite">${answered===n?`<p class="msg ${score===n?'good':'info'}">${score===n?`All ${n} correct. Topic completed.`:`You got ${score} of ${n}. Answer all of them correctly to complete the topic.`}</p>`:''}</div><div class="row" style="margin-top:14px">${answered===n?'<button class="primary" id="again">Retake quiz</button>':''}${answered===n&&score===n?'<a class="chip" href="#home">Choose another topic</a>':''}</div></section>`;
+ document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;q.picked[k]=+b.dataset.o;if(Object.keys(q.picked).length===n&&Object.values(q.picked).every(v=>v===0)){data.quiz[id]=true;save();nav()}quiz();const nx=document.querySelector('.opt:not([disabled])')||$('again');nx?.focus({preventScroll:true})});
+ if($('again'))$('again').onclick=()=>{delete quizState[id];quiz()};
+}
+
+/* times table */
+function newTable(mode){
+ const all=[];for(let r=1;r<=12;r++)for(let c=1;c<=12;c++)all.push(r+','+c);
+ return{mode,blanks:new Set(mode==='all'?all:shuffle(all).slice(0,20)),values:{},checked:false};
+}
+function timesTable(){
+ const s=tableState||=newTable('some');
+ let h='<table><thead><tr><th>×</th>'+Array.from({length:12},(_,i)=>`<th scope="col" data-hc="${i+1}">${i+1}</th>`).join('')+'</tr></thead><tbody>';
+ for(let r=1;r<=12;r++){h+=`<tr><th scope="row" data-hr="${r}">${r}</th>`;for(let c=1;c<=12;c++){const k=r+','+c;h+=s.blanks.has(k)?`<td><input inputmode="numeric" maxlength="3" aria-label="${r} times ${c}" data-r="${r}" data-c="${c}" value="${s.values[k]||''}"></td>`:`<td><span>${r*c}</span></td>`}h+='</tr>'}
+ $('view').innerHTML=`<section class="panel"><div class="row between"><div class="seg" role="group" aria-label="Table mode"><button data-m="some" aria-pressed="${s.mode==='some'}">20 blanks</button><button data-m="all" aria-pressed="${s.mode==='all'}">Whole table</button></div><span id="count"></span></div><p>Fill the empty cells. Press Enter or use the arrow keys to move between them.</p><div class="scroll">${h}</tbody></table></div><div class="row"><button class="primary" id="checkT">Check answers</button><button id="resetT">New table</button></div><div id="tableMsg" aria-live="polite"></div></section>`;
+ const inputs=[...$('view').querySelectorAll('td input')];
+ const count=()=>$('count').textContent=`${inputs.filter(e=>e.value).length} of ${inputs.length} filled`;
+ const mark=()=>{let good=0;for(const e of inputs){const ok=+e.value===e.dataset.r*e.dataset.c;e.className=!e.value?'':ok?'good':'bad';e.setAttribute('aria-invalid',!!e.value&&!ok);good+=!!e.value&&ok}
+  const wrong=inputs.filter(e=>e.className==='bad').length,empty=inputs.length-good-wrong;
+  $('tableMsg').innerHTML=`<p class="msg ${good===inputs.length?'good':'info'}">${good===inputs.length?'Every cell is correct.':`${good} correct, ${wrong} to fix, ${empty} empty.`}</p>`};
+ inputs.forEach((e,i)=>{
+  e.oninput=()=>{e.value=e.value.replace(/\D/g,'');s.values[e.dataset.r+','+e.dataset.c]=e.value;e.className='';e.removeAttribute('aria-invalid');count()};
+  e.onfocus=()=>{$('view').querySelectorAll('th.hl').forEach(t=>t.classList.remove('hl'));$('view').querySelector(`[data-hr="${e.dataset.r}"]`).classList.add('hl');$('view').querySelector(`[data-hc="${e.dataset.c}"]`).classList.add('hl');e.select()};
+  e.onkeydown=ev=>{let n;const r=+e.dataset.r,c=+e.dataset.c;
+   if(ev.key==='Enter')n=inputs[(i+(ev.shiftKey?-1:1)+inputs.length)%inputs.length];
+   const d={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]}[ev.key];
+   if(d)for(let k=1;k<12&&!n;k++)n=$('view').querySelector(`input[data-r="${r+d[0]*k}"][data-c="${c+d[1]*k}"]`);
+   if(n){ev.preventDefault();n.focus()}else if(d)ev.preventDefault()};
+ });
+ document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{if(b.dataset.m!==s.mode){tableState=newTable(b.dataset.m);timesTable()}});
+ $('checkT').onclick=()=>{s.checked=true;mark()};
+ $('resetT').onclick=()=>{tableState=newTable(s.mode);timesTable()};
+ count();if(s.checked)mark();
+}
+
+/* shell */
+function route(focus){
+ const id=location.hash.slice(1);topic=byId(id)||null;
+ if(topic){data.last=id;save()}
+ stopGame();gameView=null;document.title=topic?`${topic.name} · Math Lab`:atGames()?'Games · Math Lab':'Math Lab';
+ menu(false);nav();topic?topicPage():atGames()?gamesHome():home();
+ if(focus){scrollTo(0,0);$('main').querySelector('h1').focus({preventScroll:true})}
+}
+function menu(open){document.body.classList.toggle('menu',open);$('menuBtn').setAttribute('aria-expanded',open)}
+$('menuBtn').onclick=()=>{menu(true);$('nav').querySelector('a').focus()};
+$('scrim').onclick=()=>menu(false);
+$('nav').onclick=e=>{if(e.target.closest('a'))menu(false)};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('menu')){menu(false);$('menuBtn').focus()}});
+$('skip-link').onclick=e=>{e.preventDefault();$('main').querySelector('h1').focus()};
+const isDark=()=>document.documentElement.dataset.theme?document.documentElement.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;
+const themeLabel=()=>$('theme').textContent=isDark()?'Use light theme':'Use dark theme';
+const savedTheme=store.get('mathLabTheme');if(savedTheme)document.documentElement.dataset.theme=savedTheme;
+$('theme').onclick=()=>{const t=isDark()?'light':'dark';document.documentElement.dataset.theme=t;store.set('mathLabTheme',t);themeLabel()};
+let armed;
+$('reset').onclick=()=>{const b=$('reset');if(!armed){armed=setTimeout(()=>{armed=0;b.textContent='Reset progress'},4000);b.textContent='Press again to erase progress';return}clearTimeout(armed);armed=0;b.textContent='Reset progress';data=blank();save();for(const o of [quizState,sessions])for(const k in o)delete o[k];tableState=null;route()};
+let lastW=innerWidth,lastH=innerHeight,raf;
+addEventListener('resize',()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{if(innerWidth===lastW&&innerHeight===lastH)return;const turned=innerWidth!==lastW;lastW=innerWidth;lastH=innerHeight;if(turned)menu(false);if(!topic){if(!atGames())home()}else if(tabOf[topic.id]==='explore')update()})});
+addEventListener('hashchange',()=>route(true));
+themeLabel();route();
+document.fonts?.ready.then(()=>{if(topic&&tabOf[topic.id]==='explore')update()});
+</script>
+</body>
+</html>
